@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>БГИТУ — Активности</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.21/vue.global.prod.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1a18;
+  --ink2:#4a4a46;
+  --ink3:#8a8a84;
+  --paper:#f5f3ee;
+  --paper2:#ece9e2;
+  --paper3:#e0ddd5;
+  --line:#d4d0c8;
+  --line2:#c4c0b6;
+  --accent:#c8410a;
+  --accent-bg:#fdf0ea;
+  --accent2:#2a5f3e;
+  --accent2-bg:#eaf3ee;
+  --blue:#1d4ed8;
+  --blue-bg:#eff3fd;
+  --purple:#6b21a8;
+  --purple-bg:#f5f0fd;
+  --amber:#92400e;
+  --amber-bg:#fef3c7;
+  --teal:#0f6e66;
+  --teal-bg:#e6f4f2;
+}
+html{font-size:14px}
+body{background:var(--paper);color:var(--ink);font-family:'Onest',sans-serif;min-height:100vh}
+
+/* HEADER */
+header{
+  height:56px;border-bottom:1.5px solid var(--ink);
+  display:flex;align-items:center;padding:0 28px;
+  gap:0;background:var(--paper);
+  position:sticky;top:0;z-index:100;
+}
+.logo{
+  font-weight:800;font-size:15px;letter-spacing:-.02em;
+  text-transform:uppercase;margin-right:auto;
+  display:flex;align-items:center;gap:10px;
+}
+.logo-mark{
+  width:28px;height:28px;border-radius:4px;
+  background:var(--ink);color:var(--paper);
+  font-size:13px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+}
+.view-toggle{display:flex;gap:0;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.view-btn{
+  padding:6px 16px;font-size:12px;font-weight:700;font-family:'Onest',sans-serif;
+  letter-spacing:.04em;text-transform:uppercase;
+  border:none;cursor:pointer;background:var(--paper);color:var(--ink2);
+  transition:background .15s,color .15s;
+}
+.view-btn+.view-btn{border-left:1.5px solid var(--ink)}
+.view-btn.active{background:var(--ink);color:var(--paper)}
+.role-select{
+  margin-left:20px;
+  background:transparent;border:1.5px solid var(--line2);border-radius:6px;
+  padding:5px 10px;font-size:12px;font-family:'Onest',sans-serif;
+  color:var(--ink);cursor:pointer;font-weight:500;
+}
+.hdr-btn{
+  margin-left:14px;
+  background:transparent;border:1.5px solid var(--line2);border-radius:6px;
+  padding:6px 12px;font-size:12px;font-family:'Onest',sans-serif;font-weight:700;
+  color:var(--ink2);cursor:pointer;transition:all .12s;white-space:nowrap;
+}
+.hdr-btn:hover{border-color:var(--ink);color:var(--ink)}
+
+/* LAYOUT */
+.app-wrap{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{
+  width:220px;flex-shrink:0;border-right:1.5px solid var(--line);
+  padding:20px 0;background:var(--paper);
+  position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;
+}
+.main{flex:1;padding:28px 32px;min-width:0}
+
+/* SIDEBAR */
+.sb-label{
+  font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink3);padding:0 16px;margin-bottom:8px;margin-top:20px;
+}
+.sb-label:first-child{margin-top:0}
+.sb-search{
+  display:block;width:calc(100% - 32px);margin:0 16px 16px;
+  background:var(--paper2);border:1.5px solid var(--line);
+  border-radius:6px;padding:7px 10px;font-family:'Onest',sans-serif;
+  font-size:12px;color:var(--ink);outline:none;
+}
+.sb-search:focus{border-color:var(--ink)}
+.cat-btn{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:7px 16px;border:none;background:transparent;
+  color:var(--ink2);cursor:pointer;font-family:'Onest',sans-serif;
+  font-size:13px;font-weight:500;text-align:left;
+  border-left:2px solid transparent;transition:all .12s;
+}
+.cat-btn:hover{background:var(--paper2);color:var(--ink)}
+.cat-btn.active{
+  background:var(--paper2);color:var(--ink);
+  border-left-color:var(--ink);font-weight:700;
+}
+.cat-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.cat-count{margin-left:auto;font-size:11px;color:var(--ink3);font-weight:500}
+.aud-list{padding:0 16px;display:flex;flex-direction:column;gap:3px}
+.aud-btn{
+  padding:5px 8px;border-radius:4px;border:1.5px solid transparent;
+  background:transparent;font-family:'Onest',sans-serif;font-size:12px;
+  color:var(--ink2);cursor:pointer;text-align:left;font-weight:500;transition:all .12s;
+}
+.aud-btn:hover{background:var(--paper2);color:var(--ink)}
+.aud-btn.active{border-color:var(--ink);background:var(--paper2);color:var(--ink);font-weight:700}
+
+/* CALENDAR */
+.cal-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px}
+.cal-month-title{font-size:28px;font-weight:800;letter-spacing:-.03em;text-transform:capitalize}
+.cal-controls{display:flex;align-items:center;gap:6px}
+.cal-ctrl-btn{
+  width:32px;height:32px;border:1.5px solid var(--line2);border-radius:6px;
+  background:transparent;cursor:pointer;font-size:16px;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;transition:border-color .12s;
+}
+.cal-ctrl-btn:hover{border-color:var(--ink)}
+.today-link{
+  font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  padding:7px 14px;border:1.5px solid var(--line2);border-radius:6px;
+  background:transparent;cursor:pointer;color:var(--ink2);font-family:'Onest',sans-serif;
+  transition:all .12s;
+}
+.today-link:hover{border-color:var(--ink);color:var(--ink)}
+.cal-head-row{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  border-top:1.5px solid var(--ink);border-left:1.5px solid var(--ink);
+  margin-bottom:0;
+}
+.cal-head-cell{
+  border-right:1.5px solid var(--ink);border-bottom:1px solid var(--line);
+  padding:6px 10px;font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);
+}
+.cal-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  border-left:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);
+}
+.cal-cell{
+  border-right:1.5px solid var(--ink);border-top:1.5px solid var(--ink);
+  min-height:88px;padding:8px;cursor:pointer;background:var(--paper);
+  transition:background .1s;display:flex;flex-direction:column;gap:4px;
+}
+.cal-cell:hover{background:var(--paper2)}
+.cal-cell.other{background:var(--paper2)}
+.cal-cell.other .cal-num{color:var(--line2)}
+.cal-cell.is-today{background:var(--ink)}
+.cal-cell.is-today .cal-num{color:var(--paper)}
+.cal-cell.is-today .cal-ev-pill{opacity:.8}
+.cal-cell.selected{background:var(--paper3)}
+.cal-num{font-size:12px;font-weight:700;margin-bottom:2px}
+.cal-ev-pill{
+  font-size:10px;font-weight:600;padding:1px 5px;border-radius:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cal-more{font-size:10px;color:var(--ink3);font-weight:500}
+
+/* POPOVER */
+.pop-mask{position:fixed;inset:0;z-index:200;background:rgba(26,26,24,.35);display:flex;align-items:center;justify-content:center}
+.pop-box{
+  background:var(--paper);border:2px solid var(--ink);
+  border-radius:10px;width:420px;max-width:95vw;max-height:80vh;overflow-y:auto;
+}
+.pop-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;border-bottom:1.5px solid var(--line);
+}
+.pop-head strong{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.pop-close{
+  background:transparent;border:none;font-size:18px;cursor:pointer;
+  color:var(--ink3);width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+}
+.pop-body{padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+
+/* EVENT CARD */
+.ev-card{
+  border:1.5px solid var(--line);border-radius:8px;overflow:hidden;
+  background:var(--paper);transition:border-color .15s,transform .12s;cursor:pointer;
+}
+.ev-card:hover{border-color:var(--ink2);transform:translateY(-1px)}
+.ev-card-strip{height:3px}
+.ev-card-body{padding:12px 14px;display:flex;flex-direction:column;gap:7px}
+.ev-type-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 7px;border-radius:3px;
+}
+.ev-title{font-size:14px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.ev-meta{display:flex;flex-wrap:wrap;gap:12px}
+.ev-meta-item{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:4px}
+.ev-desc{font-size:12px;color:var(--ink3);line-height:1.5}
+.ev-footer{display:flex;align-items:center;justify-content:space-between;padding-top:4px}
+.ev-aud{font-size:11px;font-weight:600;color:var(--ink3);letter-spacing:.03em;text-transform:uppercase}
+.ev-admin-actions{display:flex;gap:4px}
+.ev-icon-btn{
+  width:24px;height:24px;border:1.5px solid var(--line2);border-radius:5px;
+  background:transparent;cursor:pointer;font-size:12px;color:var(--ink3);
+  display:flex;align-items:center;justify-content:center;transition:all .12s;
+}
+.ev-icon-btn:hover{border-color:var(--ink);color:var(--ink)}
+.ev-icon-btn.danger:hover{border-color:var(--accent);color:var(--accent)}
+.part-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:5px 12px;border:1.5px solid var(--line2);border-radius:5px;
+  background:transparent;font-family:'Onest',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.03em;text-transform:uppercase;cursor:pointer;color:var(--ink2);
+  transition:all .15s;
+}
+.part-btn:hover{border-color:var(--ink);color:var(--ink)}
+.part-btn.joined{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.part-count{font-size:11px;color:var(--ink3);font-weight:600}
+
+/* TIMELINE */
+.tl-wrap{max-width:640px}
+.tl-toolbar{display:flex;align-items:center;justify-content:flex-end;margin-bottom:16px}
+.tl-past-toggle{
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  font-size:12px;font-weight:600;color:var(--ink2);user-select:none;
+}
+.tl-past-toggle input{accent-color:var(--ink);width:15px;height:15px}
+.tl-group{margin-bottom:32px}
+.tl-section-label{
+  font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink3);margin-bottom:14px;padding-bottom:8px;border-bottom:1.5px solid var(--line);
+}
+.tl-date-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.tl-date-txt{
+  font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink2);white-space:nowrap;
+}
+.tl-today-tag{
+  font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--ink);color:var(--paper);padding:2px 7px;border-radius:2px;
+}
+.tl-line{flex:1;height:1.5px;background:var(--line)}
+.tl-today .tl-line{background:var(--ink)}
+.tl-today .tl-date-txt{color:var(--ink)}
+.tl-cards{display:flex;flex-direction:column;gap:8px}
+
+/* MODAL */
+.modal-mask{position:fixed;inset:0;z-index:300;background:rgba(26,26,24,.5);display:flex;align-items:center;justify-content:center}
+.modal{
+  background:var(--paper);border:2px solid var(--ink);
+  border-radius:10px;width:500px;max-width:96vw;max-height:92vh;overflow-y:auto;
+}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 22px 14px;border-bottom:1.5px solid var(--line);
+}
+.modal-head h2{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.modal-body{padding:20px 22px}
+.f-group{margin-bottom:14px}
+.f-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:5px;display:block}
+.f-input,.f-select,.f-textarea{
+  width:100%;background:var(--paper2);border:1.5px solid var(--line);
+  border-radius:6px;padding:9px 12px;color:var(--ink);
+  font-family:'Onest',sans-serif;font-size:13px;outline:none;transition:border-color .12s;
+}
+.f-input:focus,.f-select:focus,.f-textarea:focus{border-color:var(--ink)}
+.f-textarea{resize:vertical;min-height:72px}
+.f-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f-check{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border:1.5px solid var(--line);border-radius:6px;background:var(--paper2);cursor:pointer;
+  margin-bottom:14px;
+}
+.f-check input{accent-color:var(--ink);width:15px;height:15px}
+.f-check span{font-size:12px;font-weight:500}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1.5px solid var(--line)}
+.btn-cancel{
+  padding:9px 18px;border:1.5px solid var(--line2);border-radius:6px;
+  background:transparent;cursor:pointer;font-family:'Onest',sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);
+}
+.btn-cancel:hover{border-color:var(--ink);color:var(--ink)}
+.btn-submit{
+  padding:9px 22px;border:none;border-radius:6px;
+  background:var(--ink);cursor:pointer;font-family:'Onest',sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--paper);
+}
+.btn-submit:hover{background:var(--ink2)}
+
+/* ADMIN / EDITORS LIST */
+.editor-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 12px;border:1.5px solid var(--line);border-radius:6px;
+  margin-bottom:8px;background:var(--paper2);
+}
+.editor-row .name{font-size:13px;font-weight:700}
+.editor-row .note{font-size:11px;color:var(--ink3);margin-top:2px}
+.import-report{
+  margin-top:14px;padding:12px;border:1.5px solid var(--line);border-radius:6px;
+  background:var(--paper2);font-size:12px;color:var(--ink2);
+}
+.import-report .err{color:var(--accent);margin-top:4px}
+
+/* FAB */
+.fab{
+  position:fixed;bottom:28px;right:28px;z-index:99;
+  width:48px;height:48px;border-radius:8px;
+  background:var(--ink);border:none;color:var(--paper);
+  font-size:22px;font-weight:300;cursor:pointer;
+  box-shadow:3px 3px 0 var(--ink3);
+  transition:transform .12s,box-shadow .12s;
+  display:flex;align-items:center;justify-content:center;
+}
+.fab:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink3)}
+.fab:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink3)}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:64px 20px;color:var(--ink3)}
+.empty-state h3{font-size:15px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:88px;right:28px;z-index:400;
+  background:var(--ink);color:var(--paper);
+  padding:10px 16px;border-radius:6px;font-size:12px;font-weight:600;
+  box-shadow:2px 2px 0 var(--ink3);
+  animation:pop .2s ease;
+}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">БГ</div>
+    Активности
+  </div>
+  <div class="view-toggle">
+    <button class="view-btn" :class="{active:view==='calendar'}" @click="view='calendar'">Календарь</button>
+    <button class="view-btn" :class="{active:view==='timeline'}" @click="view='timeline'">Таймлайн</button>
+  </div>
+  <button v-if="role!=='viewer'" class="hdr-btn" @click="openImport">Импорт из Excel</button>
+  <button v-if="role==='admin'" class="hdr-btn" @click="openAdmin">Редакторы</button>
+  <input ref="importInput" type="file" accept=".xlsx,.xls" style="display:none" @change="handleImportFile"/>
+  <select class="role-select" v-model="role">
+    <option value="viewer">Зритель</option>
+    <option value="editor">Редактор</option>
+    <option value="admin">Администратор</option>
+  </select>
+</header>
+
+<div class="app-wrap">
+  <aside class="sidebar">
+    <input class="sb-search" type="text" placeholder="Поиск…" v-model="q"/>
+    <div class="sb-label">Тип</div>
+    <button class="cat-btn" :class="{active:fCat===null}" @click="fCat=null">
+      <span class="cat-dot" style="background:var(--ink3)"></span>Все<span class="cat-count">{{events.length}}</span>
+    </button>
+    <button class="cat-btn" v-for="c in cats" :key="c.id"
+      :class="{active:fCat===c.id}" @click="fCat=fCat===c.id?null:c.id">
+      <span class="cat-dot" :style="{background:c.dot}"></span>{{c.label}}<span class="cat-count">{{countCat(c.id)}}</span>
+    </button>
+    <div class="sb-label" style="margin-top:18px">Аудитория</div>
+    <div class="aud-list">
+      <button class="aud-btn" v-for="a in auds" :key="a"
+        :class="{active:fAud===a}" @click="fAud=fAud===a?null:a">{{a}}</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="empty-state" v-if="loading">
+      <h3>Загрузка событий…</h3>
+    </div>
+    <div class="empty-state" v-else-if="loadError">
+      <h3>{{loadError}}</h3>
+      <p>Проверь, что сервер и MongoDB запущены</p>
+    </div>
+
+    <!-- CALENDAR -->
+    <div v-if="!loading && !loadError && view==='calendar'">
+      <div class="cal-top">
+        <div class="cal-month-title">{{monthLabel}} {{calY}}</div>
+        <div class="cal-controls">
+          <button class="cal-ctrl-btn" @click="prevM">&#8249;</button>
+          <button class="today-link" @click="goNow">Сегодня</button>
+          <button class="cal-ctrl-btn" @click="nextM">&#8250;</button>
+        </div>
+      </div>
+      <div class="cal-head-row">
+        <div class="cal-head-cell" v-for="d in ['Пн','Вт','Ср','Чт','Пт','Сб','Вс']" :key="d">{{d}}</div>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-cell" v-for="cell in calCells" :key="cell.k"
+          :class="{other:!cell.inM,'is-today':cell.isTd,selected:selDay===cell.ds}"
+          @click="openDay(cell)">
+          <div class="cal-num">{{cell.d}}</div>
+          <div class="cal-ev-pill" v-for="(ev,i) in cell.evs.slice(0,2)" :key="i"
+            :style="{background:getCat(ev.type).pill, color:getCat(ev.type).pillTxt}">
+            {{ev.title}}
+          </div>
+          <div class="cal-more" v-if="cell.evs.length>2">+{{cell.evs.length-2}} ещё</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div v-if="!loading && !loadError && view==='timeline'" class="tl-wrap">
+      <div class="tl-toolbar">
+        <label class="tl-past-toggle">
+          <input type="checkbox" v-model="showPast"/>
+          Показать прошедшие
+        </label>
+      </div>
+      <div class="empty-state" v-if="filtEvs.length===0">
+        <h3>Ничего не найдено</h3>
+        <p>Измени фильтры или добавь событие</p>
+      </div>
+      <div class="tl-group" v-for="(g,gi) in tlGroups" :key="g.ds">
+        <div class="tl-section-label" v-if="g.isPast && (gi===0 || !tlGroups[gi-1].isPast)">Прошедшие</div>
+        <div class="tl-date-row" :class="{'tl-today':g.isTd}">
+          <span class="tl-date-txt">{{g.label}}</span>
+          <span class="tl-today-tag" v-if="g.isTd">Сегодня</span>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-cards">
+          <ev-card v-for="ev in g.evs" :key="ev.id" :ev="ev" :cats="cats" :role="role" @tog="togPart" @edit="openEditModal" @del="confirmDelete"></ev-card>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- DAY POPOVER -->
+<div class="pop-mask" v-if="popDay" @click.self="popDay=null">
+  <div class="pop-box">
+    <div class="pop-head">
+      <strong>{{popDayTitle}}</strong>
+      <button class="pop-close" @click="popDay=null">×</button>
+    </div>
+    <div class="pop-body">
+      <div class="empty-state" v-if="popEvs.length===0" style="padding:24px 0">
+        <h3>Событий нет</h3>
+      </div>
+      <ev-card v-for="ev in popEvs" :key="ev.id" :ev="ev" :cats="cats" :role="role" @tog="togPart" @edit="openEditModal" @del="confirmDelete"></ev-card>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE / EDIT MODAL -->
+<div class="modal-mask" v-if="showModal" @click.self="showModal=false">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>{{editingId?'Редактировать событие':'Новое событие'}}</h2>
+      <button class="pop-close" @click="showModal=false">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="f-group">
+        <label class="f-label">Заголовок *</label>
+        <input class="f-input" v-model="form.title" placeholder="Открытая лекция по ИИ" maxlength="60"/>
+      </div>
+      <div class="f-2col">
+        <div class="f-group">
+          <label class="f-label">Дата *</label>
+          <input class="f-input" type="date" v-model="form.date"/>
+        </div>
+        <div class="f-group">
+          <label class="f-label">Время *</label>
+          <input class="f-input" type="time" v-model="form.time"/>
+        </div>
+      </div>
+      <div class="f-group">
+        <label class="f-label">Место</label>
+        <input class="f-input" v-model="form.place" placeholder="Ауд. 310, корп. А"/>
+      </div>
+      <div class="f-2col">
+        <div class="f-group">
+          <label class="f-label">Тип</label>
+          <select class="f-select" v-model="form.type">
+            <option v-for="c in cats" :value="c.id">{{c.label}}</option>
+          </select>
+        </div>
+        <div class="f-group">
+          <label class="f-label">Аудитория</label>
+          <select class="f-select" v-model="form.aud">
+            <option v-for="a in auds">{{a}}</option>
+          </select>
+        </div>
+      </div>
+      <div class="f-group">
+        <label class="f-label">Описание</label>
+        <textarea class="f-textarea" v-model="form.desc" placeholder="Кратко о событии…" maxlength="200"></textarea>
+      </div>
+      <div class="f-group">
+        <label class="f-label">Ссылка на регистрацию</label>
+        <input class="f-input" v-model="form.link" placeholder="https://…"/>
+      </div>
+      <label class="f-check">
+        <input type="checkbox" v-model="form.allowPart"/>
+        <span>Включить счётчик «Буду участвовать»</span>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" @click="showModal=false">Отмена</button>
+      <button class="btn-submit" @click="doSave">{{editingId?'Сохранить':'Создать'}}</button>
+    </div>
+  </div>
+</div>
+
+<button class="fab" v-if="role!=='viewer'" @click="openModal" title="Добавить событие">+</button>
+<div class="toast" v-if="toastMsg">{{toastMsg}}</div>
+
+<!-- IMPORT REPORT MODAL -->
+<div class="modal-mask" v-if="importReport" @click.self="importReport=null">
+  <div class="modal" style="width:440px">
+    <div class="modal-head">
+      <h2>Импорт из Excel</h2>
+      <button class="pop-close" @click="importReport=null">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="import-report">
+        <div>Успешно добавлено: <strong>{{importReport.createdCount}}</strong></div>
+        <div v-if="importReport.errors.length">Пропущено строк с ошибками: <strong>{{importReport.errors.length}}</strong></div>
+        <div class="err" v-for="e in importReport.errors" :key="e.row">Строка {{e.row}}: {{e.message}}</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-submit" @click="importReport=null">Понятно</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN: EDITORS MODAL -->
+<div class="modal-mask" v-if="showAdmin" @click.self="showAdmin=false">
+  <div class="modal" style="width:440px">
+    <div class="modal-head">
+      <h2>Права редакторов</h2>
+      <button class="pop-close" @click="showAdmin=false">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="f-2col" style="margin-bottom:14px">
+        <input class="f-input" v-model="newEditor.name" placeholder="Имя редактора"/>
+        <input class="f-input" v-model="newEditor.note" placeholder="Кафедра / контакт"/>
+      </div>
+      <button class="btn-submit" style="width:100%;margin-bottom:16px" @click="addEditor">+ Добавить редактора</button>
+      <div class="empty-state" v-if="editors.length===0" style="padding:16px 0">
+        <h3>Пока никого нет</h3>
+      </div>
+      <div class="editor-row" v-for="e in editors" :key="e.id">
+        <div>
+          <div class="name">{{e.name}}</div>
+          <div class="note" v-if="e.note">{{e.note}}</div>
+        </div>
+        <button class="ev-icon-btn danger" title="Убрать права" @click="removeEditor(e.id)">&#10005;</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-submit" @click="showAdmin=false">Готово</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const {createApp,ref,computed,onMounted} = Vue;
+
+// Уникальный id этого браузера — им помечаются "Буду участвовать".
+// В проде вместо этого должен быть настоящий id залогиненного пользователя.
+function getClientId(){
+  let id = localStorage.getItem('bgitu_client_id');
+  if(!id){ id = 'c_'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('bgitu_client_id',id); }
+  return id;
+}
+async function api(path,opts={}){
+  const res = await fetch(path,{
+    headers:{'Content-Type':'application/json', ...(opts.headers||{})},
+    ...opts,
+  });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error||'Ошибка запроса');
+  return data;
+}
+// Отдельная функция для отправки файлов: Content-Type НЕ ставим вручную,
+// иначе браузер не сможет проставить multipart boundary для FormData.
+async function apiUpload(path,formData,headers={}){
+  const res = await fetch(path,{method:'POST',headers,body:formData});
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error||'Ошибка запроса');
+  return data;
+}
+
+const EvCard = {
+  props:['ev','cats','role'],emits:['tog','edit','del'],
+  setup(p,{emit}){
+    const c = computed(()=>p.cats.find(x=>x.id===p.ev.type)||p.cats[0]);
+    return {c,emit};
+  },
+  template:`
+<div class="ev-card">
+  <div class="ev-card-strip" :style="{background:c.dot}"></div>
+  <div class="ev-card-body">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+      <span class="ev-type-tag" :style="{background:c.pill,color:c.pillTxt}">{{c.label}}</span>
+      <div class="ev-admin-actions" v-if="role!=='viewer'">
+        <button class="ev-icon-btn" title="Редактировать" @click.stop="emit('edit',ev)">&#9998;</button>
+        <button class="ev-icon-btn danger" title="Удалить" @click.stop="emit('del',ev)">&#10005;</button>
+      </div>
+    </div>
+    <div class="ev-title">{{ev.title}}</div>
+    <div class="ev-meta">
+      <span class="ev-meta-item">&#128344; {{ev.time}}</span>
+      <span class="ev-meta-item">&#128205; {{ev.place}}</span>
+    </div>
+    <div class="ev-desc" v-if="ev.desc">{{ev.desc}}</div>
+    <div class="ev-footer">
+      <span class="ev-aud">{{ev.audience}}</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="part-count" v-if="ev.allowPart">Участвуют: {{ev.parts}}</span>
+        <button v-if="ev.allowPart" class="part-btn" :class="{joined:ev.joined}" @click.stop="emit('tog',ev.id)">
+          {{ev.joined?'✓ Записан':'+ Участвую'}}
+        </button>
+        <a v-if="ev.link" :href="ev.link" target="_blank" style="font-size:11px;color:var(--blue);font-weight:700;text-decoration:none">Регистрация →</a>
+      </div>
+    </div>
+  </div>
+</div>`
+};
+
+createApp({
+  components:{EvCard},
+  setup(){
+    const view=ref('calendar'),role=ref('viewer'),q=ref(''),fCat=ref(null),fAud=ref(null);
+    const showModal=ref(false),toastMsg=ref(''),popDay=ref(null),selDay=ref(null);
+    const now=new Date(),calM=ref(now.getMonth()),calY=ref(now.getFullYear());
+    const editingId=ref(null);
+    const importInput=ref(null),importReport=ref(null);
+    const showAdmin=ref(false),editors=ref([]),newEditor=ref({name:'',note:''});
+    const showPast=ref(false);
+
+    const cats=[
+      {id:'lecture', label:'Лекция',  dot:'#1d4ed8',pill:'#eff3fd',pillTxt:'#1d4ed8'},
+      {id:'hackathon',label:'Хакатон',dot:'#6b21a8',pill:'#f5f0fd',pillTxt:'#6b21a8'},
+      {id:'sport',   label:'Спорт',   dot:'#2a5f3e',pill:'#eaf3ee',pillTxt:'#2a5f3e'},
+      {id:'contest', label:'Конкурс', dot:'#92400e',pill:'#fef3c7',pillTxt:'#92400e'},
+      {id:'career',  label:'Карьера', dot:'#0f6e66',pill:'#e6f4f2',pillTxt:'#0f6e66'},
+      {id:'culture', label:'Культура',dot:'#c8410a',pill:'#fdf0ea',pillTxt:'#c8410a'},
+    ];
+    const auds=['Студенты','Преподаватели','Все желающие','1–2 курс','Магистры'];
+    const p=(n)=>String(n).padStart(2,'0');
+    const ds=(y,m,d)=>`${y}-${p(m+1)}-${p(d)}`;
+
+    const clientId = getClientId();
+    const loading=ref(true), loadError=ref('');
+    const events=ref([]);
+
+    async function loadEvents(){
+      loading.value=true; loadError.value='';
+      try{
+        events.value = await api(`/api/events?clientId=${encodeURIComponent(clientId)}`);
+      }catch(e){
+        loadError.value = 'Не удалось загрузить события: '+e.message;
+      }finally{
+        loading.value=false;
+      }
+    }
+
+    const form=ref({title:'',date:'',time:'',place:'',type:'lecture',aud:'Студенты',desc:'',link:'',allowPart:false});
+
+    function openModal(){
+      editingId.value=null;
+      form.value={title:'',date:ds(now.getFullYear(),now.getMonth(),now.getDate()),time:'12:00',place:'',type:'lecture',aud:'Студенты',desc:'',link:'',allowPart:false};
+      showModal.value=true;
+    }
+    function openEditModal(ev){
+      editingId.value=ev.id;
+      form.value={title:ev.title,date:ev.date,time:ev.time,place:ev.place,type:ev.type,aud:ev.audience,desc:ev.desc,link:ev.link,allowPart:ev.allowPart};
+      showModal.value=true;
+    }
+    async function doSave(){
+      if(!form.value.title||!form.value.date||!form.value.time){toast('Заполни обязательные поля');return;}
+      const payload={
+        title:form.value.title, date:form.value.date, time:form.value.time,
+        place:form.value.place, type:form.value.type, audience:form.value.aud,
+        desc:form.value.desc, link:form.value.link, allowPart:form.value.allowPart,
+      };
+      try{
+        if(editingId.value){
+          const updated = await api(`/api/events/${editingId.value}?clientId=${encodeURIComponent(clientId)}`,{
+            method:'PUT', headers:{'x-role':role.value}, body:JSON.stringify(payload),
+          });
+          const idx=events.value.findIndex(e=>e.id===editingId.value);
+          if(idx!==-1) events.value[idx]=updated;
+          toast('Событие обновлено');
+        }else{
+          const created = await api(`/api/events?clientId=${encodeURIComponent(clientId)}`,{
+            method:'POST', headers:{'x-role':role.value}, body:JSON.stringify(payload),
+          });
+          events.value.push(created);
+          toast('Событие создано');
+        }
+        showModal.value=false;
+      }catch(e){
+        toast('Не удалось сохранить: '+e.message);
+      }
+    }
+    async function confirmDelete(ev){
+      if(!confirm(`Удалить событие «${ev.title}»?`))return;
+      try{
+        await api(`/api/events/${ev.id}`,{method:'DELETE',headers:{'x-role':role.value}});
+        events.value = events.value.filter(e=>e.id!==ev.id);
+        if(popDay.value) popDay.value = {...popDay.value, evs: evOnDate(popDay.value.ds)};
+        toast('Событие удалено');
+      }catch(e){
+        toast('Не удалось удалить: '+e.message);
+      }
+    }
+    async function togPart(id){
+      const ev=events.value.find(e=>e.id===id);if(!ev)return;
+      try{
+        const updated = await api(`/api/events/${id}/toggle`,{
+          method:'POST',
+          body:JSON.stringify({clientId}),
+        });
+        ev.parts=updated.parts; ev.joined=updated.joined;
+        toast(ev.joined?'Вы записаны':'Запись отменена');
+      }catch(e){
+        toast('Не удалось обновить: '+e.message);
+      }
+    }
+    let tt;function toast(m){toastMsg.value=m;clearTimeout(tt);tt=setTimeout(()=>toastMsg.value='',2200);}
+
+    // --- Импорт из Excel ---
+    function openImport(){ importInput.value && importInput.value.click(); }
+    async function handleImportFile(evt){
+      const file=evt.target.files&&evt.target.files[0];
+      if(!file)return;
+      const fd=new FormData(); fd.append('file',file);
+      try{
+        const report = await apiUpload(`/api/events/import?clientId=${encodeURIComponent(clientId)}`,fd,{'x-role':role.value});
+        events.value.push(...report.events);
+        importReport.value = report;
+        toast(`Импортировано событий: ${report.createdCount}`);
+      }catch(e){
+        toast('Не удалось импортировать: '+e.message);
+      }finally{
+        evt.target.value='';
+      }
+    }
+
+    // --- Админ-панель: управление редакторами ---
+    async function openAdmin(){
+      showAdmin.value=true;
+      try{
+        editors.value = await api('/api/editors',{headers:{'x-role':role.value}});
+      }catch(e){
+        toast('Не удалось загрузить список: '+e.message);
+      }
+    }
+    async function addEditor(){
+      if(!newEditor.value.name){toast('Укажи имя редактора');return;}
+      try{
+        const created = await api('/api/editors',{
+          method:'POST', headers:{'x-role':role.value}, body:JSON.stringify(newEditor.value),
+        });
+        editors.value.unshift(created);
+        newEditor.value={name:'',note:''};
+      }catch(e){
+        toast('Не удалось добавить: '+e.message);
+      }
+    }
+    async function removeEditor(id){
+      try{
+        await api(`/api/editors/${id}`,{method:'DELETE',headers:{'x-role':role.value}});
+        editors.value = editors.value.filter(e=>e.id!==id);
+      }catch(e){
+        toast('Не удалось удалить: '+e.message);
+      }
+    }
+
+    const mNames=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    const monthLabel=computed(()=>mNames[calM.value]);
+    function prevM(){calM.value===0?(calM.value=11,calY.value--):calM.value--}
+    function nextM(){calM.value===11?(calM.value=0,calY.value++):calM.value++}
+    function goNow(){calM.value=now.getMonth();calY.value=now.getFullYear();}
+
+    const filtEvs=computed(()=>events.value.filter(e=>{
+      if(fCat.value&&e.type!==fCat.value)return false;
+      if(fAud.value&&e.audience!==fAud.value)return false;
+      if(q.value){const s=q.value.toLowerCase();if(!e.title.toLowerCase().includes(s)&&!e.desc.toLowerCase().includes(s))return false;}
+      return true;
+    }));
+
+    function evOnDate(d){return filtEvs.value.filter(e=>e.date===d)}
+
+    const calCells=computed(()=>{
+      const y=calY.value,m=calM.value;
+      const first=new Date(y,m,1);
+      let dow=first.getDay();dow=dow===0?6:dow-1;
+      const dim=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
+      const cells=[];
+      for(let i=dow-1;i>=0;i--){
+        const d=prev-i;const s=ds(m===0?y-1:y,m===0?11:m-1,d);
+        cells.push({k:`p${d}`,d,inM:false,isTd:false,ds:s,evs:evOnDate(s)});
+      }
+      for(let d=1;d<=dim;d++){
+        const s=ds(y,m,d);const isTd=d===now.getDate()&&m===now.getMonth()&&y===now.getFullYear();
+        cells.push({k:`c${d}`,d,inM:true,isTd,ds:s,evs:evOnDate(s)});
+      }
+      const rem=42-cells.length;
+      for(let d=1;d<=rem;d++){
+        const s=ds(m===11?y+1:y,m===11?0:m+1,d);
+        cells.push({k:`n${d}`,d,inM:false,isTd:false,ds:s,evs:evOnDate(s)});
+      }
+      return cells;
+    });
+
+    function openDay(cell){selDay.value=cell.ds;popDay.value=cell;}
+    const popDayTitle=computed(()=>{
+      if(!popDay.value)return '';
+      const d=new Date(popDay.value.ds+'T00:00:00');
+      return d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+    });
+    const popEvs=computed(()=>popDay.value?evOnDate(popDay.value.ds):[]);
+
+    const tlGroups=computed(()=>{
+      const todayStr=ds(now.getFullYear(),now.getMonth(),now.getDate());
+      const upcoming=filtEvs.value.filter(e=>e.date>=todayStr)
+        .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+      const past=filtEvs.value.filter(e=>e.date<todayStr)
+        .sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)); // прошедшие: сначала недавние
+
+      function toGroups(list,isPast){
+        const map={};list.forEach(e=>{(map[e.date]||(map[e.date]=[])).push(e);});
+        const dates=Object.keys(map).sort((a,b)=>isPast?b.localeCompare(a):a.localeCompare(b));
+        return dates.map(d=>{
+          const dt=new Date(d+'T00:00:00');
+          const label=dt.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+          return {ds:d,label,isTd:d===todayStr,isPast,evs:map[d]};
+        });
+      }
+
+      const groups = toGroups(upcoming,false);
+      if(showPast.value) groups.push(...toGroups(past,true));
+      return groups;
+    });
+
+    function getCat(id){return cats.find(c=>c.id===id)||cats[0];}
+    function countCat(id){return events.value.filter(e=>e.type===id).length;}
+
+    onMounted(loadEvents);
+
+    return {
+      view,role,q,fCat,fAud,showModal,toastMsg,popDay,popDayTitle,popEvs,selDay,
+      calM,calY,calCells,monthLabel,cats,auds,events,filtEvs,tlGroups,form,
+      loading,loadError,editingId,showPast,
+      importInput,importReport,showAdmin,editors,newEditor,
+      prevM,nextM,goNow,openDay,openModal,openEditModal,doSave,confirmDelete,togPart,getCat,countCat,
+      openImport,handleImportFile,openAdmin,addEditor,removeEditor,
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
